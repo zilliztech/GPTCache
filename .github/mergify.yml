@@ -4,7 +4,7 @@ pull_request_rules:
       - or:
         - base=main
         - base=dev
-      - -status-success=DCO
+      - -check-success=DCO
     actions:
       label:
         remove:
@@ -17,7 +17,7 @@ pull_request_rules:
       - or:
         - base=main
         - base=dev
-      - status-success=DCO
+      - check-success=DCO
     actions:
       label:
         remove:
@@ -59,11 +59,11 @@ pull_request_rules:
       - or:
         - base=main
         - base=dev
-      - "status-success=pylint"
-      - "status-success=build-pypi"
-      - "status-success=unit-test-main"
-      - "status-success=codecov/patch"
-      - "status-success=codecov/project"
+      - "check-success=pylint"
+      - "check-success=build-pypi"
+      - "check-success=unit-test-main"
+      - "check-success=codecov/patch"
+      - "check-success=codecov/project"
     actions:
       label:
         add:
@@ -98,9 +98,9 @@ pull_request_rules:
         - base=main
         - base=dev
       - or:
-        - "status-success!=pylint"
-        - "status-success!=build-pypi"
-        - "status-success!=unit-test-main"
+        - "check-success!=pylint"
+        - "check-success!=build-pypi"
+        - "check-success!=unit-test-main"
       - files~=^(?=.*((\.(sh|py)|Makefile))).*$
     actions:
       label:
