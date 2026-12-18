@@ -79,6 +79,20 @@ class TestEviction(unittest.TestCase):
         self.assertEqual(5, len(datas))
         self.assertTrue(datas.index(1) != -1)
 
+    def test_small_cache_default_eviction(self):
+        evicted = []
+
+        def on_evict(keys):
+            self.assertTrue(keys, "eviction must make room for the new entry")
+            evicted.extend(keys)
+
+        cache = EvictionBase.get(name="memory", maxsize=2, on_evict=on_evict)
+        cache.put([1, 2])
+        cache.get(1)
+        cache.put([3])
+        self.assertEqual(evicted, [2])
+        self.assertTrue(cache.get(3))
+
     def test_lfu(self):
         datas = []
 
