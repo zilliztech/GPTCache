@@ -25,7 +25,8 @@ class EvictionBase:
         **kwargs
     ):
         if not clean_size:
-            clean_size = int(maxsize * 0.2)
+            # Each pop must free a slot or cachetools retries indefinitely.
+            clean_size = max(1, int(maxsize * 0.2))
         if name in "memory":
             from gptcache.manager.eviction.memory_cache import MemoryCacheEviction
 
