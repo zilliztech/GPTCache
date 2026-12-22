@@ -46,6 +46,12 @@ setuptools.setup(
     long_description=long_description,
     long_description_content_type="text/markdown",
     install_requires=parse_requirements('requirements.txt'),
+    extras_require={
+        "aerospike": [
+            "aerospike-sdk==1.1.0; python_version >= '3.11'",
+            "packaging; python_version >= '3.11'",  # Offline operator bundle preparation.
+        ],
+    },
     url="https://github.com/zilliztech/GPTCache",
     license='https://opensource.org/license/mit/',
     python_requires='>=3.8.1',

@@ -115,3 +115,25 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.xml
           fail_ci_if_error: true
+
+  aerospike-offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install released Aerospike extra and test dependencies
+        run: python -m pip install '.[aerospike]' pytest sqlalchemy
+
+      - name: Run offline Aerospike tests and verify unenrolled live tests skip
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          env -u GPTCACHE_AEROSPIKE_SC_TEST_CONFIG -u GPTCACHE_AEROSPIKE_LIVE_ENV \
+            python -m pytest -o addopts='' -q tests/unit_tests/manager/test_aerospike*.py \
+            tests/integration_tests/test_aerospike.py

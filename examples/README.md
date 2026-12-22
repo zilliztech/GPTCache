@@ -278,6 +278,33 @@ Support vector database
 
 > [Example code](https://github.com/zilliztech/GPTCache/blob/main/examples/data_manager/vector_store.py)
 
+### Aerospike scalar and vector storage
+
+Install `gptcache[aerospike]` on Python 3.11+ (from this checkout, `pip install '.[aerospike]'`). For the
+[paired-store example](./data_manager/vector_store.py), use an explicitly owned strong-consistency (SC)
+namespace with multi-record transactions, disabled default read touching (`default-read-touch-ttl-pct 0`),
+and Aerospike Server 8.2.1+ with native VECTOR and Top-K support on every node. Pass a sync SDK
+`ClusterDefinition`, the namespace name, a dedicated cache scope, and an embedding object to
+`init_aerospike_cache`. The scalar provider owns the connection; scalar and vector calls are separate
+transactions. A vector without a live scalar match is skipped but still counts toward Top-K.
+Native vector search is exact scan-and-rank, not ANN.
+
+Use the default `L2` metric with GPTCache's default distance evaluator. If you choose `cosine` or
+`inner_product`, supply a compatible custom score or embedding evaluator: standalone search returns
+cosine distance or negated dot product, respectively, and GPTCache's L2 evaluators do not interpret those scores.
+The paired data manager normalizes embeddings; use the standalone vector store for unnormalized dot products.
+
+To run the SC integration cases, set the config path to your own JSON file with `host`, `port`, and
+`namespace` for an explicitly owned test server, then run from the repository root:
+
+```bash
+GPTCACHE_AEROSPIKE_SC_TEST_CONFIG=/absolute/path/to/sc-test.json \
+  python -m pytest -o addopts='' tests/integration_tests/test_aerospike.py::TestSCVector \
+  --aerospike-mandatory-live
+```
+
+The AP/operator cases require separate deployment enrollment; the SC config does not enable those tests.
+
 **Custom Store**
 
 First, you need to implement two interfaces, namely [`CacheStorage`](https://github.com/zilliztech/GPTCache/blob/main/gptcache/manager/scalar_data/base.py) and [`VectorBase`](https://github.com/zilliztech/GPTCache/blob/main/gptcache/manager/vector_data/base.py), and then create the corresponding data manager through the `get_data_manager` method.
