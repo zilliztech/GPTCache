@@ -342,6 +342,7 @@ This module is created to extract embeddings from requests for similarity search
   - [x] Support [SQL Server](https://www.microsoft.com/en-us/sql-server/).
   - [x] Support [Oracle](https://www.oracle.com/).
   - [x] Support [DynamoDB](https://aws.amazon.com/dynamodb/).
+  - [x] Support [Aerospike](examples/README.md#aerospike-scalar-and-vector-storage) (optional extra, Python 3.11+).
   - [ ] Support [MongoDB](https://www.mongodb.com/).
   - [ ] Support [Redis](https://redis.io/).
   - [ ] Support [Minio](https://min.io/).
@@ -360,6 +361,7 @@ The **Vector Store** module helps find the K most similar requests from the inpu
   - [x] Support [DocArray](https://github.com/docarray/docarray), DocArray is a library for representing, sending and storing multi-modal data, perfect for Machine Learning applications.
   - [x] Support qdrant
   - [x] Support weaviate
+  - [x] Support [Aerospike native vectors](examples/README.md#aerospike-scalar-and-vector-storage) (exact scan-and-rank).
   - [ ] Support other vector databases.
 - **Cache Manager**:
 The **Cache Manager** is responsible for controlling the operation of both the **Cache Storage** and **Vector Store**.

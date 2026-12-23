@@ -1,7 +1,7 @@
 import numpy as np
 
-from gptcache import cache
-from gptcache.adapter import openai
+from gptcache import Cache, cache
+from gptcache.adapter.api import init_similar_cache
 from gptcache.manager import CacheBase, VectorBase, get_data_manager
 from gptcache.similarity_evaluation.distance import SearchDistanceEvaluation
 
@@ -12,7 +12,31 @@ def mock_embeddings(data, **kwargs):
     return np.random.random((d, )).astype('float32')
 
 
+def init_aerospike_cache(cluster_definition, namespace, cache_scope, embedding):
+    """Use an explicitly owned SC namespace and share the scalar connection."""
+    scalar = CacheBase(
+        "aerospike", cluster_definition=cluster_definition,
+        namespace=namespace, cache_scope=cache_scope,
+    )
+    try:
+        scalar.create()
+        vector = VectorBase(
+            "aerospike", scalar_storage=scalar, dimension=embedding.dimension, metric="L2",
+        )
+        cache_obj = Cache()
+        init_similar_cache(
+            cache_obj=cache_obj, embedding=embedding,
+            data_manager=get_data_manager(scalar, vector),
+        )
+        return cache_obj
+    except BaseException:
+        scalar.close()
+        raise
+
+
 def run():
+    from gptcache.adapter import openai
+
     vector_stores = [
         'faiss',
         'milvus',

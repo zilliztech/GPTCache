@@ -5,7 +5,7 @@ from typing import Optional, List, Any
 from gptcache.config import Config
 from gptcache.embedding.string import to_embeddings as string_embedding
 from gptcache.manager import get_data_manager
-from gptcache.manager.data_manager import DataManager
+from gptcache.manager.data_manager import DataManager, SSDataManager
 from gptcache.processor.post import temperature_softmax
 from gptcache.processor.pre import last_content
 from gptcache.report import Report
@@ -69,6 +69,8 @@ class Cache:
         :param config: a module to pass configurations, defaults to ``Config()``
         :param next_cache: customized method for next cache
         """
+        if isinstance(data_manager, SSDataManager):
+            data_manager.validate_cache_evaluation(similarity_evaluation)
         self.has_init = True
         self.cache_enable_func = cache_enable_func
         self.pre_embedding_func = pre_func if pre_func else pre_embedding_func

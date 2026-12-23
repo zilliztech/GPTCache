@@ -248,6 +248,12 @@ class SSDataManager(DataManager):
             # if eviction manager is no op redis, we don't need to put data into eviction base
             self.eviction_base.put(self.s.get_ids(deleted=False))
 
+    def validate_cache_evaluation(self, evaluation):
+        """Let the vector backend reject incompatible cache evaluators."""
+        validate = getattr(self.v, "validate_cache_evaluation", None)
+        if validate is not None:
+            validate(evaluation)
+
     def _clear(self, marked_keys):
         self.eviction_manager.soft_evict(marked_keys)
         if self.eviction_manager.check_evict():
