@@ -1,3 +1,4 @@
+import json
 import re
 import string
 from typing import Dict, Any
@@ -19,6 +20,47 @@ def last_content(data: Dict[str, Any], **_: Dict[str, Any]) -> Any:
     """
     return data.get("messages")[-1]["content"]
 
+
+
+def last_content_with_model(data: Dict[str, Any], **_: Dict[str, Any]) -> str:
+    """get the last content of the message list, scoped by model and system prompt
+
+    Unlike :func:`last_content`, which keys the cache on the last message text
+    alone, this folds the request ``model`` and any ``system`` messages into
+    the returned key content. Use it when one cache serves more than one
+    model or system prompt, so a request is not served an answer cached for
+    a different model or context. The parts are JSON-encoded so values
+    containing separators cannot collide with a different combination.
+
+        .. code-block:: python
+
+            from gptcache.processor.pre import last_content_with_model
+
+            a = last_content_with_model(
+                {"model": "gpt-4o", "messages": [{"role": "user", "content": "foo"}]}
+            )
+            b = last_content_with_model(
+                {"model": "claude-3-5-sonnet",
+                 "messages": [{"role": "user", "content": "foo"}]}
+            )
+            # a != b
+    """
+    messages = data.get("messages") or []
+    system_contents = [
+        message.get("content")
+        for message in messages
+        if isinstance(message, dict) and message.get("role") == "system"
+    ]
+    return json.dumps(
+        {
+            "model": data.get("model"),
+            "system": system_contents,
+            "content": messages[-1]["content"] if messages else None,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        default=str,
+    )
 
 def last_content_without_prompt(data: Dict[str, Any], **params: Dict[str, Any]) -> Any:
     """get the last content of the message list without prompts content
