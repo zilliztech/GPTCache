@@ -113,6 +113,7 @@ If you are confused about the role of the following preprocessing functions, **y
 ### openai chat complete
 
 - last_content: get the last content of the message list.
+- last_content_with_model: get the last content of the message list, scoped by the request `model` and any system messages. Use it when one cache serves more than one model or system prompt; `last_content` and the other message-text functions key on message text alone, so different models can share a cache entry.
 - last_content_without_prompt: get the last content of the message list without prompts content. It needs to be used with the `prompts` parameter in [Config](https://gptcache.readthedocs.io/en/latest/references/gptcache.html#module-gptcache.config). If it is not set, it will have the same effect as last_content.
 - last_content_without_template: get the last content's template values of the message list without template content. The functionality is similar to the previous one, but it can handle more complex templates. The above is only a simple judgment through the string, that is, the user's prompt must be continuous. But `last_content_without_template` can support string template type, please refer to api reference for specific usage.
 - all_content: simply concat the contents of the messages list in the user request.
