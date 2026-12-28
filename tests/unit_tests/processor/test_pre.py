@@ -1,5 +1,6 @@
 from gptcache.processor.pre import (
     last_content,
+    last_content_with_model,
     all_content,
     nop,
     last_content_without_prompt,
@@ -14,6 +15,43 @@ def test_last_content():
 
     assert content == "foo2"
 
+
+
+def test_last_content_with_model_separates_models():
+    messages = [{"role": "user", "content": "What is the refund policy?"}]
+    a = last_content_with_model({"model": "gpt-4o", "messages": messages})
+    b = last_content_with_model({"model": "claude-3-5-sonnet", "messages": messages})
+
+    assert a != b
+    assert a == last_content_with_model({"model": "gpt-4o", "messages": messages})
+
+
+def test_last_content_with_model_separates_system_prompts():
+    def key(system):
+        return last_content_with_model(
+            {
+                "model": "gpt-4o",
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": "foo"},
+                ],
+            }
+        )
+
+    assert key("Answer briefly.") != key("Answer in detail.")
+
+
+def test_last_content_with_model_no_separator_collisions():
+    # A model name containing the separator text must not collide with a
+    # different model/content split.
+    a = last_content_with_model(
+        {"model": 'x", "content": "y', "messages": [{"role": "user", "content": "z"}]}
+    )
+    b = last_content_with_model(
+        {"model": "x", "messages": [{"role": "user", "content": 'y", "content": "z'}]}
+    )
+
+    assert a != b
 
 def test_last_content_without_prompt():
     content = last_content_without_prompt(
