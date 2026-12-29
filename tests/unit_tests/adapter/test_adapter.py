@@ -1,11 +1,14 @@
+import asyncio
 import os
 import random
 import time
+from unittest.mock import Mock
 
 import numpy
+import pytest
 
 from gptcache import cache, Cache, Config
-from gptcache.adapter.adapter import adapt
+from gptcache.adapter.adapter import aadapt, adapt
 from gptcache.adapter.api import put, get
 from gptcache.manager import get_data_manager, manager_factory
 from gptcache.processor.post import first, nop
@@ -14,6 +17,26 @@ from gptcache.utils.error import NotInitError
 from gptcache.utils.time import time_cal
 
 data_map_path = "data_map.txt"
+
+
+@pytest.mark.parametrize("disable_report", [False, True])
+def test_aadapt_respects_disable_report(tmp_path, disable_report):
+    manager = get_data_manager(data_path=str(tmp_path / "cache"))
+    manager.report_cache = Mock()
+    manager.save("question", "answer", "question")
+    chat_cache = Cache()
+    chat_cache.init(
+        pre_embedding_func=get_prompt,
+        data_manager=manager,
+        config=Config(disable_report=disable_report),
+    )
+
+    result = asyncio.run(
+        aadapt(None, str, None, cache_obj=chat_cache, prompt="question")
+    )
+
+    assert result == "answer"
+    assert manager.report_cache.call_count == (0 if disable_report else 1)
 
 
 def test_adapt():
